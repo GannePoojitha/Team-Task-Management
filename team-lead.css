@@ -1,0 +1,44 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { display: flex; min-height: 100vh; font-family: system-ui, sans-serif; background: #f4f6fb; color: #1f2937; }
+
+.sidebar { width: 230px; background: #1e293b; color: #fff; padding: 20px 12px; }
+.sidebar h2 { margin: 0 8px 20px; }
+.sidebar nav { display: flex; flex-direction: column; gap: 6px; }
+.sidebar button { background: none; text-align: left; color: #cbd5e1; }
+.sidebar button.active, .sidebar button:hover { background: #2563eb; color: #fff; }
+
+main { flex: 1; padding: 24px; min-width: 0; }
+h1 { margin-bottom: 16px; }
+h3 { margin: 18px 0 10px; }
+.view { display: none; }
+.view.active { display: block; }
+
+.card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+form.card { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+input, select { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+fieldset { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; }
+fieldset label { margin-right: 16px; white-space: nowrap; }
+
+button { padding: 9px 14px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; font: inherit; cursor: pointer; }
+button.secondary { background: #64748b; }
+button.danger { background: #dc2626; }
+td button { padding: 5px 10px; margin-right: 6px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; }
+th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+th { background: #e2e8f0; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.grid .card { margin: 0; }
+.stat { font-size: 30px; font-weight: 700; }
+
+.bar { height: 10px; background: #e5e7eb; border-radius: 5px; overflow: hidden; margin-top: 8px; }
+.bar div { height: 100%; background: #16a34a; }
+#activity { list-style: none; }
+#activity li { padding: 6px 0; border-bottom: 1px solid #eee; }
+
+@media (max-width: 700px) {
+  body { flex-direction: column; }
+  .sidebar { width: 100%; }
+}
