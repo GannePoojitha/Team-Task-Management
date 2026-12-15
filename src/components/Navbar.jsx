@@ -1,29 +1,30 @@
+
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
-
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
-  const logout = () => {
-    sessionStorage.removeItem("tm_logged_in");
-    navigate("/login");
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } finally {
+      navigate("/login", { replace: true });
+    }
   };
 
   return (
     <div className="navbar">
-
-      <h3>Admin Dashboard</h3>
+      <h3>{user?.account_type || "Task"} Dashboard</h3>
 
       <div className="navbar-right">
+        <span>Welcome, {user?.name || "User"}</span>
 
-        <span>Welcome, Admin</span>
-
-        <button onClick={logout}>
+        <button onClick={handleLogout}>
           Logout
         </button>
-
       </div>
-
     </div>
   );
 }
