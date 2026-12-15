@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Lead Dashboard</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { display: flex; min-height: 100vh; font-family: system-ui, sans-serif; background: #f4f6fb; color: #1f2937; }
+.sidebar { width: 230px; background: #1e293b; color: #fff; padding: 20px 12px; }
+.sidebar h2 { margin: 0 8px 20px; }
+.sidebar nav { display: flex; flex-direction: column; gap: 6px; }
+.sidebar button { background: none; text-align: left; color: #cbd5e1; }
+.sidebar button.active, .sidebar button:hover { background: #2563eb; color: #fff; }
+main { flex: 1; padding: 24px; min-width: 0; }
+h1 { margin-bottom: 16px; }
+h3 { margin: 18px 0 10px; }
+.view { display: none; }
+.view.active { display: block; }
+.card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+form.card { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+input, select { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+fieldset { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; }
+fieldset label { margin-right: 16px; white-space: nowrap; }
+button { padding: 9px 14px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; font: inherit; cursor: pointer; }
+button.secondary { background: #64748b; }
+button.danger { background: #dc2626; }
+td button { padding: 5px 10px; margin-right: 6px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+th { background: #e2e8f0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.grid .card { margin: 0; }
+.stat { font-size: 30px; font-weight: 700; }
+.bar { height: 10px; background: #e5e7eb; border-radius: 5px; overflow: hidden; margin-top: 8px; }
+.bar div { height: 100%; background: #16a34a; }
+#activity { list-style: none; }
+#activity li { padding: 6px 0; border-bottom: 1px solid #eee; }
+@media (max-width: 700px) { body { flex-direction: column; } .sidebar { width: 100%; } }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <h2>Team Lead</h2>
+  <nav>
+    <button data-view="users" class="active">User Management</button>
+    <button data-view="teams">Team Management</button>
+    <button data-view="tasks">Task Management</button>
+    <button data-view="assign">Task Assign</button>
+    <button data-view="status">Task Status</button>
+    <button data-view="tracking">Process Tracking</button>
+  </nav>
+</aside>
+
+<main>
+  <section id="users" class="view active">
+    <h1>User Management</h1>
+    <form id="userForm" class="card">
+      <input type="hidden" id="userId">
+      <input id="userName" placeholder="Full name" required>
+      <input id="userEmail" type="email" placeholder="Email" required>
+      <select id="userRole"><option>Developer</option><option>Tester</option><option>Designer</option><option>Analyst</option></select>
+      <button type="submit">Save User</button>
+      <button type="reset" class="secondary">Clear</button>
+    </form>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+      <tbody id="userRows"></tbody>
+    </table></div>
+  </section>
+
+  <section id="teams" class="view">
+    <h1>Team Management</h1>
+    <form id="teamForm" class="card">
+      <input type="hidden" id="teamId">
+      <input id="teamName" placeholder="Team name" required>
+      <fieldset><legend>Members</legend><div id="memberChecks"></div></fieldset>
+      <button type="submit">Save Team</button>
+      <button type="reset" class="secondary">Clear</button>
+    </form>
+    <div id="teamCards" class="grid"></div>
+  </section>
+
+  <section id="tasks" class="view">
+    <h1>Task Management</h1>
+    <form id="taskForm" class="card">
+      <input type="hidden" id="taskId">
+      <input id="taskTitle" placeholder="Task title" required>
+      <input id="taskDesc" placeholder="Description">
+      <select id="taskPriority"><option>Low</option><option selected>Medium</option><option>High</option></select>
+      <input id="taskDue" type="date" required>
+      <button type="submit">Save Task</button>
+      <button type="reset" class="secondary">Clear</button>
+    </form>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Title</th><th>Description</th><th>Priority</th><th>Due</th><th>Actions</th></tr></thead>
+      <tbody id="taskRows"></tbody>
+    </table></div>
+  </section>
+
+  <section id="assign" class="view">
+    <h1>Task Assign</h1>
+    <form id="assignForm" class="card">
+      <select id="assignTask" required></select>
+      <select id="assignTeam" required></select>
+      <select id="assignUser" required></select>
+      <button type="submit">Assign Task</button>
+    </form>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Task</th><th>Team</th><th>Assigned To</th><th>Actions</th></tr></thead>
+      <tbody id="assignRows"></tbody>
+    </table></div>
+  </section>
+
+  <section id="status" class="view">
+    <h1>Task Status</h1>
+    <div id="statusSummary" class="grid"></div>
+    <div class="card">
+      <label for="statusFilter">Filter:</label>
+      <select id="statusFilter"><option>All</option><option>Pending</option><option>In Progress</option><option>Completed</option></select>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Task</th><th>Assigned To</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody id="statusRows"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tracking" class="view">
+    <h1>Process Tracking</h1>
+    <div class="card" id="overall"></div>
+    <h3>Task progress</h3>
+    <div id="trackList"></div>
+    <h3>Recent activity</h3>
+    <ul id="activity" class="card"></ul>
+  </section>
+</main>
+
+<script>
+const KEY = 'teamLeadData';
+const PROGRESS = { 'Pending': 0, 'In Progress': 50, 'Completed': 100 };
+
+const sample = {
+  users: [
+    { id: 'u1', name: 'Asha', email: 'asha@example.com', role: 'Developer' },
+    { id: 'u2', name: 'Ravi', email: 'ravi@example.com', role: 'Tester' }
+  ],
+  teams: [{ id: 't1', name: 'Frontend Team', members: ['u1', 'u2'] }],
+  tasks: [{ id: 'k1', title: 'Login page', desc: 'Build login UI', priority: 'High', due: '2026-12-20', status: 'Pending', teamId: '', userId: '' }],
+  activity: []
+};
+
+let db = load();
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || sample; }
+  catch { return sample; }
+}
+
+function save(message) {
+  db.activity.unshift(new Date().toLocaleString() + ' - ' + message);
+  db.activity = db.activity.slice(0, 10);
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+  render();
+}
+
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const userName = id => db.users.find(u => u.id === id)?.name || 'Unassigned';
+const teamName = id => db.teams.find(t => t.id === id)?.name || '-';
+const options = (list, label, placeholder) =>
+  `<option value="">${placeholder}</option>` + list.map(x => `<option value="${x.id}">${esc(x[label])}</option>`).join('');
+const actions = (type, id) =>
+  `<button data-action="edit-${type}" data-id="${id}">Edit</button>
+   <button class="danger" data-action="delete-${type}" data-id="${id}">Delete</button>`;
+const empty = cols => `<tr><td colspan="${cols}">No records yet</td></tr>`;
+
+document.querySelectorAll('.sidebar button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.sidebar button, .view').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.view).classList.add('active');
+  };
+});
+
+$('userForm').onsubmit = e => {
+  e.preventDefault();
+  const id = $('userId').value;
+  const data = { name: $('userName').value.trim(), email: $('userEmail').value.trim(), role: $('userRole').value };
+  if (db.users.some(u => u.email === data.email && u.id !== id)) return alert('Email already exists');
+  if (id) Object.assign(db.users.find(u => u.id === id), data);
+  else db.users.push({ id: uid(), ...data });
+  e.target.reset();
+  save((id ? 'Updated' : 'Added') + ' user ' + data.name);
+};
+
+$('teamForm').onsubmit = e => {
+  e.preventDefault();
+  const id = $('teamId').value;
+  const members = [...document.querySelectorAll('#memberChecks input:checked')].map(c => c.value);
+  const data = { name: $('teamName').value.trim(), members };
+  if (id) {
+    Object.assign(db.teams.find(t => t.id === id), data);
+    db.tasks.forEach(k => { if (k.teamId === id && !members.includes(k.userId)) unassign(k); });
+  } else db.teams.push({ id: uid(), ...data });
+  e.target.reset();
+  save((id ? 'Updated' : 'Created') + ' team ' + data.name);
+};
+
+$('taskForm').onsubmit = e => {
+  e.preventDefault();
+  const id = $('taskId').value;
+  const data = { title: $('taskTitle').value.trim(), desc: $('taskDesc').value.trim(), priority: $('taskPriority').value, due: $('taskDue').value };
+  if (id) Object.assign(db.tasks.find(k => k.id === id), data);
+  else db.tasks.push({ id: uid(), ...data, status: 'Pending', teamId: '', userId: '' });
+  e.target.reset();
+  save((id ? 'Updated' : 'Created') + ' task ' + data.title);
+};
+
+['user', 'team', 'task'].forEach(type => {
+  $(type + 'Form').onreset = () => { $(type + 'Id').value = ''; };
+});
+
+$('assignTeam').onchange = () => {
+  const team = db.teams.find(t => t.id === $('assignTeam').value);
+  const members = db.users.filter(u => team?.members.includes(u.id));
+  $('assignUser').innerHTML = options(members, 'name', 'Select member');
+};
+
+$('assignForm').onsubmit = e => {
+  e.preventDefault();
+  const task = db.tasks.find(k => k.id === $('assignTask').value);
+  task.teamId = $('assignTeam').value;
+  task.userId = $('assignUser').value;
+  e.target.reset();
+  save('Assigned ' + task.title + ' to ' + userName(task.userId));
+};
+
+$('statusFilter').onchange = render;
+
+function unassign(task) { task.teamId = ''; task.userId = ''; }
+
+document.addEventListener('click', e => {
+  const { action, id } = e.target.dataset;
+  if (!action) return;
+  const [verb, type] = action.split('-');
+
+  if (verb === 'edit') {
+    if (type === 'user') {
+      const u = db.users.find(x => x.id === id);
+      $('userId').value = u.id; $('userName').value = u.name;
+      $('userEmail').value = u.email; $('userRole').value = u.role;
+    } else if (type === 'team') {
+      const t = db.teams.find(x => x.id === id);
+      $('teamId').value = t.id; $('teamName').value = t.name;
+      document.querySelectorAll('#memberChecks input').forEach(c => c.checked = t.members.includes(c.value));
+    } else {
+      const k = db.tasks.find(x => x.id === id);
+      $('taskId').value = k.id; $('taskTitle').value = k.title; $('taskDesc').value = k.desc;
+      $('taskPriority').value = k.priority; $('taskDue').value = k.due;
+    }
+    return;
+  }
+
+  if (!confirm('Are you sure?')) return;
+  if (type === 'user') {
+    db.users = db.users.filter(u => u.id !== id);
+    db.teams.forEach(t => t.members = t.members.filter(m => m !== id));
+    db.tasks.filter(k => k.userId === id).forEach(unassign);
+  } else if (type === 'team') {
+    db.teams = db.teams.filter(t => t.id !== id);
+    db.tasks.filter(k => k.teamId === id).forEach(unassign);
+  } else if (type === 'task') {
+    db.tasks = db.tasks.filter(k => k.id !== id);
+  } else {
+    unassign(db.tasks.find(k => k.id === id));
+  }
+  ['userForm', 'teamForm', 'taskForm'].forEach(f => $(f).reset());
+  save(verb === 'delete' ? 'Deleted a ' + type : 'Removed an assignment');
+});
+
+$('statusRows').onchange = e => {
+  const task = db.tasks.find(k => k.id === e.target.dataset.id);
+  task.status = e.target.value;
+  save(task.title + ' marked ' + task.status);
+};
+
+function render() {
+  $('userRows').innerHTML = db.users.map(u =>
+    `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role}</td><td>${actions('user', u.id)}</td></tr>`
+  ).join('') || empty(4);
+
+  $('memberChecks').innerHTML = db.users.map(u =>
+    `<label><input type="checkbox" value="${u.id}"> ${esc(u.name)}</label>`
+  ).join('') || 'Add users first';
+
+  $('teamCards').innerHTML = db.teams.map(t =>
+    `<div class="card"><h3>${esc(t.name)}</h3><p>${t.members.map(m => esc(userName(m))).join(', ') || 'No members'}</p><br>${actions('team', t.id)}</div>`
+  ).join('');
+
+  $('taskRows').innerHTML = db.tasks.map(k =>
+    `<tr><td>${esc(k.title)}</td><td>${esc(k.desc)}</td><td>${k.priority}</td><td>${k.due}</td><td>${actions('task', k.id)}</td></tr>`
+  ).join('') || empty(5);
+
+  $('assignTask').innerHTML = options(db.tasks.filter(k => !k.userId), 'title', 'Select task');
+  $('assignTeam').innerHTML = options(db.teams, 'name', 'Select team');
+  $('assignUser').innerHTML = options([], 'name', 'Select member');
+
+  $('assignRows').innerHTML = db.tasks.filter(k => k.userId).map(k =>
+    `<tr><td>${esc(k.title)}</td><td>${esc(teamName(k.teamId))}</td><td>${esc(userName(k.userId))}</td>
+     <td><button class="danger" data-action="remove-assignment" data-id="${k.id}">Unassign</button></td></tr>`
+  ).join('') || empty(4);
+
+  $('statusSummary').innerHTML = Object.keys(PROGRESS).map(s =>
+    `<div class="card"><p>${s}</p><p class="stat">${db.tasks.filter(k => k.status === s).length}</p></div>`
+  ).join('');
+
+  const filter = $('statusFilter').value;
+  $('statusRows').innerHTML = db.tasks.filter(k => filter === 'All' || k.status === filter).map(k =>
+    `<tr><td>${esc(k.title)}</td><td>${esc(userName(k.userId))}</td><td>${k.due}</td>
+     <td><select data-id="${k.id}">${Object.keys(PROGRESS).map(s => `<option ${s === k.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>`
+  ).join('') || empty(4);
+
+  const overall = db.tasks.length ? Math.round(db.tasks.reduce((sum, k) => sum + PROGRESS[k.status], 0) / db.tasks.length) : 0;
+  $('overall').innerHTML = `<b>Overall progress: ${overall}%</b><div class="bar"><div style="width:${overall}%"></div></div>`;
+
+  const today = new Date().toLocaleDateString('en-CA');
+  $('trackList').innerHTML = db.tasks.map(k => {
+    const late = k.due < today && k.status !== 'Completed' ? ' - <b style="color:#dc2626">Overdue</b>' : '';
+    return `<div class="card">${esc(k.title)} (${esc(userName(k.userId))}) - ${k.status}${late}<div class="bar"><div style="width:${PROGRESS[k.status]}%"></div></div></div>`;
+  }).join('') || '<p>No tasks yet</p>';
+
+  $('activity').innerHTML = db.activity.map(a => `<li>${esc(a)}</li>`).join('') || '<li>No activity yet</li>';
+}
+
+render();
+</script>
+</body>
+</html>
